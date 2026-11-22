@@ -127,19 +127,18 @@ class Manager
     public function insertBachelor($data)
     {
         $sql = "
-            INSERT INTO tr_bachelor ( admis_id, applicant_id, year_id, cou_id, type_id, sec_id, fund, fund_id, loan, firstname, lastname, idcard, edu_id, school, province_id, mobile, email, line_id, facebook, portfolio, pro_id, admis_date, ip_address, source, campaign, remark, refer_from )
-            VALUES ( :admis_id, :applicant_id, :year, :course, :type, :section, :fund, :fundtype, :loan, :name, :surname, :idcard, :edu, :school, :province, :mobile, :email, :line, :facebook, :portfolio, :pro_id, :admis_date, :ip, :utm_source, :utm_campaign, :remark, :refer )";            
+            INSERT INTO tr_bachelor ( admis_id, applicant_id, year_id, cou_id, type_id, sec_id, fund, loan, firstname, lastname, idcard, edu_id, school, province_id, mobile, email, portfolio, admis_date, ip_address, source, campaign, remark, refer_from )
+            VALUES ( :admis_id, :applicant_id, :year, :course, :type, :section, :fund, :loan, :name, :surname, :idcard, :edu, :school, :province, :mobile, :email, :portfolio, :admis_date, :ip, :utm_source, :utm_campaign, :remark, :refer )";            
 
         $stmt = $this->db->prepare($sql);
 
         return $stmt->execute([
             ":admis_id" => $data["admis_id"], ":applicant_id" => $data["applicant_id"], ":year" => $data["year"], ":course" => $data["course"], 
             ":type" => $data["type"], ":section" => $data["section"], ":fund" => $data["fund"], 
-            ":fundtype" => $data["fundtype"], ":loan" => $data["loan"], ":name" => $data["name"], 
+            ":loan" => $data["loan"], ":name" => $data["name"], 
             ":surname" => $data["surname"], ":idcard" => $data["idcard"], ":edu" => $data["edu"], 
             ":school" => $data["school"], ":province" => $data["province"], ":mobile" => $data["mobile"], 
-            ":email" => $data["email"], ":line" => $data["line"], ":facebook" => $data["facebook"], 
-            ":portfolio" => $data["portfolio"], ":pro_id" => $data["pro_id"], ":admis_date" => $data["admis_date"], 
+            ":email" => $data["email"], ":portfolio" => $data["portfolio"], ":admis_date" => $data["admis_date"], 
             ":ip" => $data["ip"], ":utm_source" => $data["utm_source"], ":utm_campaign" => $data["utm_campaign"], 
             ":remark" => $data["remark"], ":refer" => $data["refer"]
         ]);

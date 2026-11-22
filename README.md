@@ -15,6 +15,22 @@
 
 ---
 
+## 📸 Screenshots (ตัวอย่างหน้าจอระบบ)
+
+| หน้าเริ่มต้นสมัครเรียน (Start Page) | หน้ากรอกใบสมัคร (Application Form) |
+| :---: | :---: |
+| ![Start Page](screenshots/start.png) | ![Application Form](screenshots/form.png) |
+
+| หน้าข้อมูลผู้สมัครและสถานะ (Profile Page) | หน้าชำระเงินค่าลงทะเบียน (Payment Page) |
+| :---: | :---: |
+| ![Profile Page](screenshots/profile.png) | ![Payment Page](screenshots/payment.png) |
+
+| หน้าตรวจสอบสถานะการสมัคร (Check-Status Page) |
+| :---: |
+| ![Check-Status Page](screenshots/check-status.png) |
+
+---
+
 ## 🛠️ Technology Stack
 
 ### Backend
@@ -44,9 +60,12 @@
 │   │   └── AdmissionController.php # ควบคุม Logic, Validation, Cookie และเชื่อมข้อมูลระหว่าง Model กับ View
 │   └── Models/
 │       └── Manager.php             # จัดการคำสั่ง SQL และดึงข้อมูลจากฐานข้อมูล
+├── database/
+│   └── admission.sql               # ไฟล์โครงสร้างตารางและข้อมูลตั้งต้น (Master Data)
 ├── public/
 │   ├── assets/                     # เก็บไฟล์ CSS, JavaScript และรูปภาพ
 │   └── index.php                   # Front Controller (Router) รับ Request ทั้งหมดของระบบ
+├── screenshots/                    # เก็บภาพตัวอย่างหน้าจอสำหรับแสดงใน README
 ├── views/                          # ส่วนแสดงผลหน้าเว็บ (HTML Templates)
 │   ├── check-status.php
 │   ├── form.php
@@ -65,7 +84,6 @@
 ### 1. Clone โปรเจกต์ลงเครื่อง
 ```bash
 git clone https://github.com/nuttarin-projects/admission.git
-cd admission
 ```
 
 ### 2. สร้างและรัน Container ด้วย Docker
@@ -76,7 +94,7 @@ docker compose up -d --build
 ### 3. นำเข้าฐานข้อมูล (Import Database)
 1. เปิด **phpMyAdmin** ผ่านเบราว์เซอร์ที่: `http://localhost:8081`
 2. เข้าสู่ระบบด้วยชื่อผู้ใช้ `admid` และรหัสผ่าน `Thebest1` *(หรือ `root` / `rootpassword`)*
-3. เลือกฐานข้อมูล `admission` และทำการ **Import** ไฟล์ `.sql` ของระบบ
+3. เลือกฐานข้อมูล `admission` และทำการ **Import** ไฟล์จากโฟลเดอร์ `database/admission.sql`
 
 ### 4. เข้าใช้งานระบบ
 - **หน้าเว็บไซต์หลัก:** `http://localhost:8001`

@@ -34,16 +34,16 @@
                         <!-- ส่วนที่ 1: ข้อมูลส่วนตัว -->
                         <h5 class="mb-3 fw-bold border-purple pb-2">รายละเอียด</h5>
                         <div class="row">
-                            <div class="col-md-6"><p><strong>เลขที่ใบสมัคร : </strong> <?=$data["admis_id"]?></p></div>
-                            <div class="col-md-6"><p><strong>ปีการศึกษา : </strong> <?=$data["year_id"]?></p></div>
-                            <div class="col-md-6"><p><strong>ชื่อ - นามสกุล : </strong> <?=$data["firstname"]." ".$data["lastname"]?></p></div>
-                            <div class="col-md-6"><p><strong>เบอร์โทรศัพท์ : </strong> <?=$data["mobile"]?></p></div>
-                            <div class="col-md-6"><p><strong>อีเมล : </strong> <?=$data["email"]?></p></div>
-                            <div class="col-md-6"><p><strong>วุฒิการศึกษา : </strong> <?=$data["edu_desc"]?></p></div>
-                            <div class="col-md-6"><p><strong>โรงเรียนเดิม : </strong> <?=$data["school"]?></p></div>
-                            <div class="col-md-6"><p><strong>คณะ/วิทยาลัย : </strong> <?=$data["fac_name_th"]?> </p></div>
-                            <div class="col-md-6"><p><strong>สาขาวิชา : </strong> <?=$data["cou_name_th"]?> </p></div>
-                            <div class="col-md-6"><p><strong>หลักสูตร : </strong> <?=$data["type_desc"]?> <strong>รอบเวลาเรียน : </strong> <?=$data["sec_desc"]?></p></div>
+                            <div class="col-md-6"><p><strong>เลขที่ใบสมัคร : </strong> <?=htmlspecialchars($data["admis_id"])?></p></div>
+                            <div class="col-md-6"><p><strong>ปีการศึกษา : </strong> <?=htmlspecialchars($data["year_id"])?></p></div>
+                            <div class="col-md-6"><p><strong>ชื่อ - นามสกุล : </strong> <?=htmlspecialchars($data["firstname"])." ".htmlspecialchars($data["lastname"])?></p></div>
+                            <div class="col-md-6"><p><strong>เบอร์โทรศัพท์ : </strong> <?=htmlspecialchars($data["mobile"])?></p></div>
+                            <div class="col-md-6"><p><strong>อีเมล : </strong> <?=htmlspecialchars($data["email"])?></p></div>
+                            <div class="col-md-6"><p><strong>วุฒิการศึกษา : </strong> <?=htmlspecialchars($data["edu_desc"])?></p></div>
+                            <div class="col-md-6"><p><strong>โรงเรียนเดิม : </strong> <?=htmlspecialchars($data["school"])?></p></div>
+                            <div class="col-md-6"><p><strong>คณะ/วิทยาลัย : </strong> <?=htmlspecialchars($data["fac_name_th"])?> </p></div>
+                            <div class="col-md-6"><p><strong>สาขาวิชา : </strong> <?=htmlspecialchars($data["cou_name_th"])?> </p></div>
+                            <div class="col-md-6"><p><strong>หลักสูตร : </strong> <?=htmlspecialchars($data["type_desc"])?> <strong>รอบเวลาเรียน : </strong> <?=htmlspecialchars($data["sec_desc"])?></p></div>
                             <div class="col-md-6"><p><strong>การกู้ยืม กยศ. : </strong> 
                                 <?php 
                                     if ($data["loan"] == "0") { echo "ใช้ทุนส่วนตัว"; 

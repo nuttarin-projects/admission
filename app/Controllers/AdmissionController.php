@@ -174,8 +174,6 @@ class AdmissionController
         $applicant_id = trim($_POST["applicant_id"] ?? "");
         $mobile = trim($_POST["tx_mobile"] ?? "");
         $email = trim($_POST["tx_email"] ?? "");
-        $line = trim($_POST["tx_line"] ?? "");
-        $facebook = trim($_POST["tx_facebook"] ?? "");
         $edu = $_POST["dl_education"] ?? "";
         $gpa = trim($_POST["tx_gpa"] ?? "");
         $school = trim($_POST["tx_school"] ?? "");
@@ -197,13 +195,7 @@ class AdmissionController
         $section = $arr[0] ?? "";
         $loan = $_POST["dl_fund"] ?? "";
         $fund = "1";
-        $fundtype = $_POST["dl_fund2"] ?? "";
         $refcode = $_POST["tx_refcode"] ?? "";
-        if ($fundtype == "0") {
-            $fund = "0";
-            $fundtype = "";
-        }
-
         //Enroll
         $name_en = trim( str_replace( ["นางสาว","น.ส.","นส.","นส ", "นาย","น.ส "],"",$_POST["tx_fname_en"] ?? "" ));
         $surname_en = trim($_POST["tx_lname_en"] ?? "");
@@ -222,7 +214,6 @@ class AdmissionController
             "section" => $section,
             // Fund
             "fund" => $fund,
-            "fundtype" => $fundtype,
             "loan" => $loan,
             // Personal
             "name" => $name,
@@ -235,11 +226,7 @@ class AdmissionController
             // Contact
             "mobile" => $mobile,
             "email" => $email,
-            "line" => $line,
-            "facebook" => $facebook,
             "portfolio" => $portfolio,
-            // Project
-            "pro_id" => "",
             // System
             "admis_date" => date("Y-m-d H:i:s"),
             "ip" => $_SERVER["REMOTE_ADDR"] ?? "",

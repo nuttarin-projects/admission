@@ -28,8 +28,8 @@
                                 <div class="row g-3 mb-4">
                                     <div class="col-md-6">
                                         <label class="form-label text-dark fw-semibold">เลขที่ผู้สมัคร <span class="required">*</span></label>
-                                        <input type="text" class="form-control" value="<?=$data["admis_id"]?>" disabled>
-                                        <input type="hidden" id="tx_admis_id" name="tx_admis_id" value="<?=$data["admis_id"]?>">
+                                        <input type="text" class="form-control" value="<?=htmlspecialchars($data["admis_id"])?>" disabled>
+                                        <input type="hidden" id="tx_admis_id" name="tx_admis_id" value="<?=htmlspecialchars($data["admis_id"])?>">
                                     </div>
                                     <div class="col-md-6">
                                         <label for="tx_amount" class="form-label text-dark fw-semibold">จำนวนเงิน <span class="required">*</span></label>

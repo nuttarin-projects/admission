@@ -92,7 +92,7 @@
                                     <select name="dl_education" id="dl_education" class="form-select">
                                         <option value="">วุฒิการศึกษา</option>
                                         <?php foreach ($educationData as $row) {?>
-                                            <option value="<?=$row['edu_id']?>"><?=$row['edu_desc']?></option>
+                                            <option value="<?=htmlspecialchars($row['edu_id'])?>"><?=htmlspecialchars($row['edu_desc'])?></option>
                                         <?php } ?>
                                     </select>
                                 </div>
@@ -111,7 +111,7 @@
                                     <select name="dl_province" id="dl_province" class="form-select">
                                         <option value="">จังหวัด</option>
                                         <?php foreach ($provinceData as $row) {?>
-                                            <option value="<?=$row["province_id"]?>"><?=$row["province_name"]?></option>
+                                            <option value="<?=htmlspecialchars($row["province_id"])?>"><?=htmlspecialchars($row["province_name"])?></option>
                                         <?php } ?>
                                     </select>
                                 </div>
@@ -124,7 +124,7 @@
                                     <select name="dl_year" id="dl_year" class="form-select">
                                         <option value="">ปีการศึกษา</option>
                                         <?php foreach ($yearData as $row) { ?>
-                                            <option value="<?=$row["year_term"]?>"><?=$row["title"]?></option>
+                                            <option value="<?=htmlspecialchars($row["year_term"])?>"><?=htmlspecialchars($row["title"])?></option>
                                         <?php } ?>
                                     </select>
                                 </div>
@@ -133,7 +133,7 @@
                                     <select name="dl_section" id="dl_section" class="form-select">
                                         <option value="">รอบเวลาเรียน</option>
                                         <?php foreach ($SectionData as $row) { ?>
-                                            <option value="<?=$row["sec_id"]. "_" .$row["year_term"]?>" class="<?=$row["year_term"]?>"><?=$row["sec_desc"]?></option>
+                                            <option value="<?=htmlspecialchars($row["sec_id"]). "_" .htmlspecialchars($row["year_term"])?>" class="<?=htmlspecialchars($row["year_term"])?>"><?=htmlspecialchars($row["sec_desc"])?></option>
                                         <?php } ?>
                                     </select>
                                 </div>
@@ -144,7 +144,7 @@
                                     <select name="dl_type" id="dl_type" class="form-select">
                                         <option value="">หลักสูตร</option>
                                         <?php foreach ($typeData as $row) { ?>
-                                            <option value="<?=$row["type_id"]. "_" .$row["sec_id"]. "_" .$row["year_term"]?>" class="<?=$row["sec_id"]. "_" .$row["year_term"]?>"><?=$row["type_desc"]?></option>
+                                            <option value="<?=htmlspecialchars($row["type_id"]). "_" .htmlspecialchars($row["sec_id"]). "_" .htmlspecialchars($row["year_term"])?>" class="<?=htmlspecialchars($row["sec_id"]). "_" .htmlspecialchars($row["year_term"])?>"><?=htmlspecialchars($row["type_desc"])?></option>
                                         <?php } ?>
                                     </select>
                                 </div>
@@ -153,9 +153,9 @@
                                     <select name="dl_faculty" id="dl_faculty" class="form-select">
                                         <option value="">คณะ/วิทยาลัย</option>
                                         <?php foreach ($facultyData as $row) { ?>
-                                            <option value="<?=$row["fac_id"]. "_" .$row["type_id"]. "_" .$row["sec_id"]. "_" .$row["year_term"]?>" 
+                                            <option value="<?=htmlspecialchars($row["fac_id"]). "_" .htmlspecialchars($row["type_id"]). "_" .htmlspecialchars($row["sec_id"]). "_" .htmlspecialchars($row["year_term"])?>" 
                                                 class="<?=$row["type_id"]. "_" .$row["sec_id"]. "_" .$row["year_term"]?>">
-                                                <?=$row['fac_name_th']?>
+                                                <?=htmlspecialchars($row['fac_name_th'])?>
                                             </option>
                                         <?php } ?>
                                     </select>
@@ -167,20 +167,19 @@
                                     <select name="dl_course" id="dl_course" class="form-select">
                                         <option value="">สาขาวิชา</option>
                                         <?php foreach ($courseData as $row) { ?>
-                                            <option value="<?=$row["cou_id"]?>" class="<?=$row["fac_id"]. "_" .$row["type_id"]. "_" .$row["sec_id"]. "_" .$row["year_term"]?>"><?=$row["cou_name_th"]?></option>
+                                            <option value="<?=htmlspecialchars($row["cou_id"])?>" class="<?=htmlspecialchars($row["fac_id"]). "_" .htmlspecialchars($row["type_id"]). "_" .htmlspecialchars($row["sec_id"]). "_" .htmlspecialchars($row["year_term"])?>"><?=htmlspecialchars($row["cou_name_th"])?></option>
                                         <?php } ?>
                                     </select>
                                 </div>
-                                 <div class="col-md-6">
+                                <div class="col-md-6">
                                     <label for="dl_faculty" class="form-label text-dark fw-semibold">ประสงค์จะกู้ยืม กยศ. <span class="required">*</span></label>
                                     <select name="dl_fund" id="dl_fund" class="form-select">
                                         <option value="">ระบุ</option>
-                                        
-                                        <option value="0" class="691">ใช้ทุนส่วนตัว</option>
-                                        <option value="1" class="691">ประสงค์กู้ยืม กยศ.
-                                        </option>
-                                        <option value="2" class="691">เป็นผู้กู้ กยศ.
-                                            รายเก่า</option>
+                                        <?php foreach ($yearData as $row) { ?>
+                                            <option value="0" class="<?= htmlspecialchars($row["year_term"]) ?>">ใช้ทุนส่วนตัว</option>
+                                            <option value="1" class="<?= htmlspecialchars($row["year_term"]) ?>">ประสงค์กู้ยืม กยศ.</option>
+                                            <option value="2" class="<?= htmlspecialchars($row["year_term"]) ?>">เป็นผู้กู้ กยศ.รายเก่า</option>
+                                        <?php } ?>
                                     </select>
                                 </div>
                             </div>
