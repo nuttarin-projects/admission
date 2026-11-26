@@ -1,6 +1,6 @@
 # 🎓 Admission System (ระบบรับสมัครเรียนออนไลน์)
 
-ระบบรับสมัครเรียนออนไลน์ พัฒนาด้วยภาษา **PHP 8.2** ตามสถาปัตยกรรม **MVC (Model-View-Controller)** และทำงานร่วมกับ **Docker** เพื่อความสะดวกในการติดตั้งและจำลองสภาพแวดล้อมการพัฒนา
+ระบบรับสมัครเรียนออนไลน์ พัฒนาด้วยภาษา **PHP 8.2** ตามสถาปัตยกรรม **MVC (Model-View-Controller)** และทำงานร่วมกับ **Docker** โดยเชื่อมต่อกับฐานข้อมูลกลางผ่าน Docker Network (`shared_db_net`)
 
 ---
 
@@ -35,7 +35,7 @@
 
 ### Backend
 - **PHP 8.2** (OOP, MVC Architecture, PDO Prepared Statements)
-- **MySQL 5.7**
+- **MySQL 5.7** (Shared Database via `shared_db_net`)
 - **Apache** (Configured Document Root to `/public`)
 
 ### Frontend
@@ -55,7 +55,7 @@
 ```text
 ├── app/
 │   ├── Config/
-│   │   └── DBManager.php           # ตั้งค่าการเชื่อมต่อฐานข้อมูล (PDO)
+│   │   └── DBManager.php           # ตั้งค่าการเชื่อมต่อฐานข้อมูล (PDO) โดยอ่านค่าจาก .env
 │   ├── Controllers/
 │   │   └── AdmissionController.php # ควบคุม Logic, Validation, Cookie และเชื่อมข้อมูลระหว่าง Model กับ View
 │   └── Models/
@@ -72,6 +72,7 @@
 │   ├── payment.php
 │   ├── profile.php
 │   └── start.php
+├── .env.example                    # ไฟล์ตัวอย่างการตั้งค่า Environment
 ├── .gitignore
 ├── docker-compose.yml
 └── Dockerfile
@@ -81,24 +82,34 @@
 
 ## 🚀 Getting Started (วิธีการติดตั้งและรันโปรเจกต์)
 
-### 1. Clone โปรเจกต์ลงเครื่อง
+### 1. เตรียมระบบฐานข้อมูลกลาง (Prerequisite)
+โปรเจกต์นี้เชื่อมต่อกับ MySQL ผ่าน External Network ชื่อ `shared_db_net` (ต้องรัน Container ของ MySQL และ phpMyAdmin หลักไว้ก่อน)
+
+### 2. Clone โปรเจกต์ลงเครื่อง
 ```bash
 git clone https://github.com/nuttarin-projects/admission.git
+cd admission-mvc
 ```
 
-### 2. สร้างและรัน Container ด้วย Docker
+### 3. ตั้งค่า Environment Variables
+คัดลอกไฟล์ `.env.example` เป็น `.env` และแก้ไขข้อมูลการเชื่อมต่อฐานข้อมูลให้ตรงกับระบบของคุณ:
+```bash
+cp .env.example .env
+```
+
+### 4. สร้างและรัน Container ด้วย Docker
 ```bash
 docker compose up -d --build
 ```
 
-### 3. นำเข้าฐานข้อมูล (Import Database)
-1. เปิด **phpMyAdmin** ผ่านเบราว์เซอร์ที่: `http://localhost:8081`
-2. เข้าสู่ระบบด้วยชื่อผู้ใช้ `admid` และรหัสผ่าน `Thebest1` *(หรือ `root` / `rootpassword`)*
-3. เลือกฐานข้อมูล `admission` และทำการ **Import** ไฟล์จากโฟลเดอร์ `database/admission.sql`
+### 5. นำเข้าฐานข้อมูล (Import Database)
+1. เปิด **phpMyAdmin** ผ่านเบราว์เซอร์ที่: `http://localhost:8080`
+2. เข้าสู่ระบบด้วยชื่อผู้ใช้และรหัสผ่านฐานข้อมูลของคุณ
+3. สร้างฐานข้อมูลชื่อ `admission` และทำการ **Import** ไฟล์จากโฟลเดอร์ `database/admission.sql`
 
-### 4. เข้าใช้งานระบบ
+### 6. เข้าใช้งานระบบ
 - **หน้าเว็บไซต์หลัก:** `http://localhost:8001`
-- **phpMyAdmin:** `http://localhost:8081`
+- **phpMyAdmin:** `http://localhost:8080`
 
 ---
 
@@ -111,7 +122,8 @@ docker compose up -d --build
   ```bash
   docker compose start
   ```
-- **ปิดและลบ Container ทั้งหมด:**
+- **ปิดและลบ Container ของเว็บ:**
   ```bash
   docker compose down
   ```
+
