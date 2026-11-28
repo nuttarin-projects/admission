@@ -100,20 +100,6 @@ class AdmissionController
         require_once __DIR__ . '/../../views/profile.php';
     }
 
-    // หน้าชำระเงิน (Payment)
-    public function showPayment()
-    {
-        $admisId = $_COOKIE['admis_id'] ?? "";
-        //$admisId = "69100001";
-        if ($admisId == "") {
-            header( "location: index.php");
-            exit(0);
-        } 
-
-        $data = $this->model->getBachelor($admisId);
-        require_once __DIR__ . '/../../views/payment.php';
-    }
-
     // หน้าตรวจสอบสถานะย้อนหลัง (Check-status)
     public function showCheckStatus()
     {
@@ -300,13 +286,94 @@ class AdmissionController
     }
 
     public function selectPaymentChoice () {
-        $choice = $_POST["rb_choice"];
+        $choice  = $_POST["rb_choice"] ?? "";
+        $admisId = $_COOKIE['admis_id'] ?? null;
 
-        if( $choice == "Tranfer" ) {
-            header("Location: index.php?mode=payment");
+        if (!$admisId) {
+            header("Location: index.php");
             exit;
-        } else if ($choice == "Credit") {
-            echo "Coming Soon";
+        }
+
+        $data = $this->model->getBachelor($admisId);
+
+         // ดึง Public Key จาก .env ส่งไปให้หน้า payment.php ใช้เปิด Popup Omise
+        $env = parse_ini_file(__DIR__ . '/../../.env');
+        $omisePublicKey = $env['OMISE_PUBLIC_KEY'] ?? '';
+        $paymentChoice  = $choice; // ส่งค่าไปบอกหน้า view ว่าเลือก 'Tranfer' หรือ 'Credit'
+
+        if ($choice === "Tranfer" || $choice === "Credit") {
+            require_once __DIR__ . '/../../views/payment.php';
+            exit;
+        }
+
+    }
+
+    // 2. เพิ่มเมธอดใหม่สำหรับรับ Token จาก Omise มาตัดบัตรเครดิต
+    public function chargeCreditCard()
+    {
+        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+            header("Location: index.php");
+            exit;
+        }
+
+        $admisId    = $_COOKIE['admis_id'] ?? null;
+        $omiseToken = $_POST['omiseToken'] ?? '';
+        $amountBaht = 2000; // ยอดค่าสมัครเรียน (บาท) - ปรับตามจริงของระบบคุณ
+
+        if (!$admisId || empty($omiseToken)) {
+            die("ข้อมูลการชำระเงินไม่ครบถ้วน");
+        }
+
+        // โหลด Secret Key จาก .env
+        $env = parse_ini_file(__DIR__ . '/../../.env');
+        define('OMISE_PUBLIC_KEY', $env['OMISE_PUBLIC_KEY']);
+        define('OMISE_SECRET_KEY', $env['OMISE_SECRET_KEY']);
+
+        try {
+            // สั่งตัดบัตรผ่าน Omise API (ยอดเงินต้องคูณ 100 เพื่อแปลงเป็นหน่วยสตางค์)
+            $charge = \OmiseCharge::create([
+                'amount'      => $amountBaht * 100,
+                'currency'    => 'thb',
+                'card'        => $omiseToken,
+                'description' => 'ค่าสมัครเรียนออนไลน์ รหัสผู้สมัคร: ' . $admisId
+            ]);
+
+            // ตรวจสอบผลลัพธ์การตัดบัตร
+            if ($charge['status'] === 'successful') {
+                $payDateTime = date("Y-m-d H:i:s");
+                $clientIp    = $_SERVER['REMOTE_ADDR'] ?? '';
+                $cardBrand   = $charge['card']['brand'] ?? 'Credit Card'; // ดึงยี่ห้อบัตร เช่น Visa, MasterCard
+
+                $data = [
+                    "admis_id"      => $admisId,
+                    "amount"        => $amountBaht,
+                    "pay_date_time" => date("Y-m-d H:i:s"),
+                    "pay_slip"      => "", // จ่ายผ่านบัตรไม่มีสลิป
+                    "pay_way"       => "Credit",
+                    "ref_no"        => $charge['id'], // เก็บรหัสอ้างอิง chrg_test_...
+                    "add_ip"        => $_SERVER['REMOTE_ADDR'] ?? ''
+                ];
+
+                // 1. บันทึกรายการชำระเงิน
+                $this->model->insertPayment($data);
+
+                // 2. เตรียมข้อมูลและอัปเดตสถานะการอนุมัติ (เปลี่ยน '1' เป็นค่าสถานะอนุมัติที่ระบบคุณใช้)
+                $apvData = [
+                    "admis_id"   => $admisId,
+                    "apv_status" => "1",
+                    "apv_user"   => $cardBrand,
+                    "apv_on"     => $payDateTime,
+                    "apv_ip"     => $clientIp
+                ];
+                $this->model->updatePaymentStatus($apvData);
+
+                header("Location: index.php?mode=profile");
+                exit;
+            } else {
+                echo "การชำระเงินไม่สำเร็จ: " . ($charge['failure_message'] ?? 'Unknown Error');
+            }
+        } catch (\Exception $e) {
+            echo "เกิดข้อผิดพลาดจากระบบชำระเงิน: " . $e->getMessage();
         }
     }
 

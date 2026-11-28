@@ -15,7 +15,28 @@
     <div class="container my-auto py-4">
         <div class="row justify-content-center">
             <div class="col-12 col-lg-12">
+            <?php if (($paymentChoice ?? '') === 'Credit'): ?>
+                <div class="card register-card p-4 p-md-5">
+                    <div class="card-body">
+                        <!-- ส่วนชำระเงินผ่านบัตรเครดิต Omise -->
+                        <div class="text-center py-4">
+                            <h5 class="fw-bold text-purple-dark mb-3">ชำระค่าสมัครเรียนผ่านบัตรเครดิต / เดบิต</h5>
+                            <p class="text-muted mb-4">ยอดชำระทั้งสิ้น <strong>2000.00 บาท</strong> (ระบบจะอนุมัติสถานะทันทีหลังชำระเงินสำเร็จ)</p>
 
+                            <form id="checkoutForm" method="POST" action="index.php?mode=charge-credit">
+                                <script type="text/javascript" src="https://cdn.omise.co/omise.js"
+                                    data-key="<?= htmlspecialchars($omisePublicKey ?? '') ?>"
+                                    data-amount="200000"
+                                    data-currency="THB"
+                                    data-default-payment-method="credit_card"
+                                    data-frame-label="ระบบรับสมัครเรียนออนไลน์"
+                                    data-button-label="ชำระเงินด้วยบัตรเครดิต">
+                                </script>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <?php else: ?>
                 <!-- กล่องการ์ดข้อมูลผู้สมัครเรียน-->
                 <div class="card register-card p-4 p-md-5">
                     <div class="card-body">
@@ -70,11 +91,12 @@
                                 <div>
                                     <button type="submit" class="btn btn-submit btn-lg px-5 text-white fw-bold">บันทึกข้อมูลชำระเงิน</button>
                                 </div>
-
                             </form>
                         </div>
                     </div>
                 </div>
+                <?php endif; ?>
+                
             </div>
         </div>
     </div>

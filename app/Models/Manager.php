@@ -177,6 +177,21 @@ class Manager
 
     }
 
+    public function updatePaymentStatus($data)
+    {
+        $sql = "UPDATE tr_payment SET apv_status = :apv_status, apv_user = 
+        :apv_user, apv_on = :apv_on, apv_ip = :apv_ip  WHERE admis_id = :admis_id";
+        $stmt = $this->db->prepare($sql);
+        
+        return $stmt->execute([
+            ':apv_status' => $data['apv_status'],
+            ':apv_user'   => $data['apv_user'],
+            ':apv_on'     => $data['apv_on'],
+            ':apv_ip'     => $data['apv_ip'],
+            ':admis_id'   => $data['admis_id']
+        ]);
+    }
+
     public function getApplicant($idcard)
     {
         $sql = " SELECT applicant_id FROM applicant WHERE idcard = :idcard";

@@ -171,3 +171,19 @@ label.error {
   padding: 0.5em 0.9em;          /* เพิ่มระยะห่างขอบป้ายให้รับกับขนาดฟอนต์ */
   font-weight: 500;
 }
+
+.omise-checkout-button {
+    background-color: #6f42c1;
+    color: #ffffff;
+    border: none;
+    padding: 12px 28px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.omise-checkout-button:hover {
+    background-color: #59339d;
+}

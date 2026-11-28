@@ -3,6 +3,9 @@
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
+// 1. โหลด Composer Autoload (สำหรับใช้งาน Omise SDK)
+require_once __DIR__ . '/../vendor/autoload.php';
+
 // เรียกใช้ไฟล์หลักจากโฟลเดอร์ app
 require_once __DIR__ . '/../app/Config/DBManager.php';
 require_once __DIR__ . '/../app/Models/Manager.php';
@@ -35,6 +38,9 @@ switch ($mode) {
     case 'select_choice':
         $controller->selectPaymentChoice();
         break;
+    case 'charge-credit':
+        $controller->chargeCreditCard();
+        break;
     case 'logout':
         $controller->logout();
         break;
@@ -44,9 +50,6 @@ switch ($mode) {
     // ==========================================
     case 'form':
         $controller->showForm();
-        break;
-    case 'payment':
-        $controller->showPayment();
         break;
     case 'profile':
         $controller->showProfile();
