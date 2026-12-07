@@ -267,5 +267,15 @@ class Manager
 
     }
 
+    // ค้นหารายการชำระเงินจาก ref_no (Charge ID ของ Omise)
+    public function getPaymentByRefNo($refNo)
+    {
+        $sql = "SELECT ref_no FROM tr_payment WHERE ref_no = :ref_no LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([':ref_no' => $refNo]);
+        
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
     
 }

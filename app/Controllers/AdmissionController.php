@@ -318,7 +318,7 @@ class AdmissionController
 
         $admisId    = $_COOKIE['admis_id'] ?? null;
         $omiseToken = $_POST['omiseToken'] ?? '';
-        $amountBaht = 2000; // ยอดค่าสมัครเรียน (บาท) - ปรับตามจริงของระบบคุณ
+        $amountBaht = 2000; // ยอดค่าสมัครเรียน (บาท)
 
         if (!$admisId || empty($omiseToken)) {
             die("ข้อมูลการชำระเงินไม่ครบถ้วน");
@@ -329,35 +329,43 @@ class AdmissionController
         define('OMISE_PUBLIC_KEY', $env['OMISE_PUBLIC_KEY']);
         define('OMISE_SECRET_KEY', $env['OMISE_SECRET_KEY']);
 
+        // สร้าง Return URI สำหรับให้ธนาคารเด้งกลับมาหลังผู้สมัครกรอก OTP (3D Secure) เสร็จ
+        $protocol  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? "https" : "http";
+        $host      = $_SERVER['HTTP_HOST'];
+        $returnUri = "{$protocol}://{$host}/index.php?mode=profile";
+
         try {
-            // สั่งตัดบัตรผ่าน Omise API (ยอดเงินต้องคูณ 100 เพื่อแปลงเป็นหน่วยสตางค์)
+            // สั่งสร้างรายการตัดบัตรผ่าน Omise API
             $charge = \OmiseCharge::create([
                 'amount'      => $amountBaht * 100,
                 'currency'    => 'thb',
                 'card'        => $omiseToken,
-                'description' => 'ค่าสมัครเรียนออนไลน์ รหัสผู้สมัคร: ' . $admisId
+                'return_uri'  => $returnUri, // จำเป็นสำหรับบัตรที่ต้องยืนยัน OTP
+                'description' => 'ค่าสมัครเรียนออนไลน์ รหัสผู้สมัคร: ' . $admisId,
+                'metadata'    => [
+                    'admis_id' => $admisId // แนบรหัสผู้สมัครไปกับรายการ เผื่อให้ Webhook อ้างอิง
+                ]
             ]);
 
-            // ตรวจสอบผลลัพธ์การตัดบัตร
-            if ($charge['status'] === 'successful') {
-                $payDateTime = date("Y-m-d H:i:s");
-                $clientIp    = $_SERVER['REMOTE_ADDR'] ?? '';
-                $cardBrand   = $charge['card']['brand'] ?? 'Credit Card'; // ดึงยี่ห้อบัตร เช่น Visa, MasterCard
+            $payDateTime = date("Y-m-d H:i:s");
+            $clientIp    = $_SERVER['REMOTE_ADDR'] ?? '';
+            $cardBrand   = $charge['card']['brand'] ?? 'Credit Card';
+            $status      = $charge['status'] ?? '';
 
+            // 1. กรณีตัดบัตรสำเร็จทันที (ไม่มี OTP)
+            if ($status === 'successful') {
                 $data = [
                     "admis_id"      => $admisId,
                     "amount"        => $amountBaht,
-                    "pay_date_time" => date("Y-m-d H:i:s"),
-                    "pay_slip"      => "", // จ่ายผ่านบัตรไม่มีสลิป
+                    "pay_date_time" => $payDateTime,
+                    "pay_slip"      => "",
                     "pay_way"       => "Credit",
-                    "ref_no"        => $charge['id'], // เก็บรหัสอ้างอิง chrg_test_...
-                    "add_ip"        => $_SERVER['REMOTE_ADDR'] ?? ''
+                    "ref_no"        => $charge['id'],
+                    "add_ip"        => $clientIp
                 ];
-
-                // 1. บันทึกรายการชำระเงิน
                 $this->model->insertPayment($data);
 
-                // 2. เตรียมข้อมูลและอัปเดตสถานะการอนุมัติ (เปลี่ยน '1' เป็นค่าสถานะอนุมัติที่ระบบคุณใช้)
+                // อนุมัติสถานะทันที
                 $apvData = [
                     "admis_id"   => $admisId,
                     "apv_status" => "1",
@@ -369,13 +377,38 @@ class AdmissionController
 
                 header("Location: index.php?mode=profile");
                 exit;
+
+            // 2. กรณีรอยืนยันตัวตน OTP / 3D Secure (Pending)
+            } elseif ($status === 'pending' && !empty($charge['authorize_uri'])) {
+                // บันทึกรายการตั้งต้นไว้ใน DB ก่อน (สถานะ apv_status เริ่มต้นจะเป็น '0' หรือ NULL รอ Webhook มาอัปเดต)
+                $data = [
+                    "admis_id"      => $admisId,
+                    "amount"        => $amountBaht,
+                    "pay_date_time" => $payDateTime,
+                    "pay_slip"      => "",
+                    "pay_way"       => "Credit",
+                    "ref_no"        => $charge['id'], // เก็บ ref_no ไว้ให้ Webhook ค้นหาเจอ
+                    "add_ip"        => $clientIp
+                ];
+                $this->model->insertPayment($data);
+
+                // ส่งผู้สมัครไปหน้ากรอกรหัส OTP ของธนาคาร
+                header("Location: " . $charge['authorize_uri']);
+                exit;
+
             } else {
-                echo "การชำระเงินไม่สำเร็จ: " . ($charge['failure_message'] ?? 'Unknown Error');
+                // กรณีบัตรถูกปฏิเสธหรือวงเงินไม่พอ
+                $failMsg = $charge['failure_message'] ?? 'ไม่สามารถตัดบัตรเครดิตได้';
+                echo "การชำระเงินไม่สำเร็จ: " . htmlspecialchars($failMsg);
+                exit;
             }
+
         } catch (\Exception $e) {
-            echo "เกิดข้อผิดพลาดจากระบบชำระเงิน: " . $e->getMessage();
+            echo "เกิดข้อผิดพลาดจากระบบชำระเงิน: " . htmlspecialchars($e->getMessage());
+            exit;
         }
     }
+
 
     public function logout()
     {
@@ -458,6 +491,49 @@ class AdmissionController
             }
         }
         
+    }
+
+    public function handleWebhook()
+    {
+        // 1. รับข้อมูล Raw JSON ที่ Omise ส่งเข้ามา
+        $payload = file_get_contents('php://input');
+        $event   = json_decode($payload, true);
+
+        // ตรวจสอบความถูกต้องของข้อมูลเบื้องต้น
+        if (!$event || !isset($event['key'])) {
+            http_response_code(400);
+            echo json_encode(['status' => 'invalid payload']);
+            exit;
+        }
+
+        // 2. ตรวจสอบว่าเป็น Event การตัดเงินเสร็จสมบูรณ์ (charge.complete) หรือไม่
+        if ($event['key'] === 'charge.complete') {
+            $charge   = $event['data'];
+            $chargeId = $charge['id'] ?? '';
+            $status   = $charge['status'] ?? '';
+
+            if ($status === 'successful' && !empty($chargeId)) {
+                // ค้นหาข้อมูลในตาราง tr_payment จาก ref_no
+                $payment = $this->model->getPaymentByRefNo($chargeId);
+
+                // 3. อัปเดตเฉพาะรายการที่ยังไม่เคยอนุมัติ (ป้องกันการทำซ้ำ)
+                if ($payment && $payment['apv_status'] !== '1') {
+                    $apvData = [
+                        "admis_id"   => $payment['admis_id'],
+                        "apv_status" => "1",
+                        "apv_user"   => ($charge['card']['brand'] ?? 'Credit') . ' (Webhook)',
+                        "apv_on"     => date("Y-m-d H:i:s"),
+                        "apv_ip"     => $_SERVER['REMOTE_ADDR'] ?? 'Omise-Webhook'
+                    ];
+                    $this->model->updatePaymentStatus($apvData);
+                }
+            }
+        }
+
+        // 4. ต้องตอบกลับ HTTP 200 OK เสมอ เพื่อให้ Omise รู้ว่ารับข้อมูลเรียบร้อยแล้ว
+        http_response_code(200);
+        echo json_encode(['status' => 'received']);
+        exit;
     }
     
 }

@@ -41,6 +41,9 @@ switch ($mode) {
     case 'charge-credit':
         $controller->chargeCreditCard();
         break;
+    case 'webhook':
+        $controller->handleWebhook();
+        break;
     case 'logout':
         $controller->logout();
         break;
